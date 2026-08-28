@@ -7,6 +7,7 @@ import { useDoctors } from "@/features/doctors/hooks/useDoctors";
 import { DoctorList } from "@/features/doctors/components/DoctorList";
 import { DoctorProfile } from "@/features/doctors/components/DoctorProfile";
 import { BookingFlow } from "@/features/appointments/components/BookingFlow";
+import { Loader2 } from "lucide-react";
 import { useState } from "react";
 
 export default function Page() {
@@ -14,8 +15,9 @@ export default function Page() {
   const { doctors, status: doctorsStatus } = useDoctors();
   const [selectedDoctorId, setSelectedDoctorId] = useState<string>();
 
+  // Prevent hydration mismatch while loading local auth state
   if (isInitializing) {
-    return null; // Return null to prevent hydration mismatch while loading local state
+    return null;
   }
 
   if (!user) {
@@ -27,31 +29,38 @@ export default function Page() {
   return (
     <AppShell user={user} onLogout={logout}>
       {!selectedDoctor ? (
-        <div className="animate-in fade-in duration-500">
+        // Doctor discovery view
+        <div>
           <div className="mb-8">
-            <h1 className="text-3xl font-serif text-navy-900 mb-2">Find a Provider</h1>
-            <p className="text-stone-600">Select a specialist below to view their availability and book an appointment.</p>
+            <h1 className="text-3xl font-serif text-navy-900 mb-2">Find a doctor</h1>
+            <p className="text-stone-500">
+              Select a doctor below to view their profile and book an appointment.
+            </p>
           </div>
-          
+
           {doctorsStatus === "loading" && (
-            <div className="flex justify-center p-12">
-              <div className="text-stone-500">Loading providers...</div>
+            <div className="flex items-center gap-3 justify-center py-16 text-stone-400">
+              <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+              <span className="text-sm">Loading doctors…</span>
             </div>
           )}
-          
+
           {doctorsStatus === "error" && (
-            <div className="p-6 bg-red-50 text-red-800">
-              Failed to load providers. Please refresh the page.
+            <div
+              role="alert"
+              className="px-5 py-4 border border-red-200 bg-red-50 text-red-700 text-sm"
+            >
+              We couldn&apos;t load the doctor list. Please refresh the page.
             </div>
           )}
-          
+
           {doctorsStatus === "ready" && doctors.length === 0 && (
-            <div className="p-12 text-center bg-white border border-stone-200">
-              <p className="text-stone-600 font-medium">No providers available at this time.</p>
+            <div className="py-16 text-center border border-stone-200 bg-white">
+              <p className="text-navy-900 font-medium">No doctors available right now.</p>
               <p className="text-sm text-stone-500 mt-1">Please check back later.</p>
             </div>
           )}
-          
+
           {doctorsStatus === "ready" && doctors.length > 0 && (
             <DoctorList
               doctors={doctors}
@@ -61,16 +70,28 @@ export default function Page() {
           )}
         </div>
       ) : (
-        <div className="grid lg:grid-cols-[minmax(0,1fr)_450px] gap-8 h-[calc(100vh-8rem)]">
-          <div className="overflow-y-auto pr-4">
-            <div className="mb-6 flex items-center justify-between">
-              <h1 className="text-2xl font-serif text-navy-900">Provider Profile</h1>
+        // Doctor profile + booking flow split view
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_440px] gap-8 min-h-[calc(100vh-8rem)]">
+          <div className="overflow-y-auto">
+            <div className="mb-4">
+              <button
+                onClick={() => setSelectedDoctorId(undefined)}
+                className="text-sm text-stone-500 hover:text-navy-900 transition-colors mb-6 flex items-center gap-1"
+              >
+                ← All doctors
+              </button>
+              <p className="text-xs font-medium uppercase tracking-widest text-stone-400 mb-1">
+                Doctor profile
+              </p>
             </div>
             <DoctorProfile doctor={selectedDoctor} />
           </div>
-          
-          <div className="h-full">
-            <BookingFlow doctor={selectedDoctor} onHome={() => setSelectedDoctorId(undefined)} />
+
+          <div>
+            <BookingFlow
+              doctor={selectedDoctor}
+              onHome={() => setSelectedDoctorId(undefined)}
+            />
           </div>
         </div>
       )}

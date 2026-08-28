@@ -1,5 +1,4 @@
 import { Doctor } from "../types";
-import { GraduationCap, Stethoscope } from "lucide-react";
 
 interface DoctorProfileProps {
   doctor: Doctor;
@@ -7,40 +6,51 @@ interface DoctorProfileProps {
 
 export function DoctorProfile({ doctor }: DoctorProfileProps) {
   return (
-    <div className="bg-stone-50 border border-stone-200 p-6 md:p-8">
-      <div className="flex flex-col sm:flex-row gap-6 mb-8 items-start">
-        <div className="grid size-16 place-items-center rounded-full bg-navy-900 text-xl font-semibold text-white shrink-0">
-          {doctor.initials}
-        </div>
-        <div>
-          <h2 className="font-serif text-3xl text-navy-900 mb-2">{doctor.name}</h2>
-          <p className="text-lg text-stone-600 font-medium">{doctor.specialty}</p>
+    <div className="bg-white border border-stone-200">
+      {/* Header band */}
+      <div className="px-6 py-8 sm:px-8 border-b border-stone-100">
+        <p className="text-xs font-medium uppercase tracking-widest text-stone-400 mb-3">
+          {doctor.specialty}
+        </p>
+        <div className="flex items-start gap-5">
+          <div
+            aria-hidden="true"
+            className="grid size-14 place-items-center rounded-full bg-navy-900 text-base font-semibold text-white shrink-0"
+          >
+            {doctor.initials}
+          </div>
+          <div>
+            <h2 className="font-serif text-2xl sm:text-3xl text-navy-900 leading-tight">
+              {doctor.name}
+            </h2>
+            <p className="text-sm text-stone-500 mt-1">
+              {doctor.yearsExperience} years experience · {doctor.education}
+            </p>
+          </div>
         </div>
       </div>
 
-      <div className="space-y-6 text-sm text-stone-700 leading-relaxed">
-        <p className="text-base">{doctor.about}</p>
-        
-        <div className="pt-4 border-t border-stone-200 grid sm:grid-cols-2 gap-6">
-          <div>
-            <div className="flex items-center gap-2 font-medium text-navy-900 mb-2">
-              <Stethoscope className="size-4" />
-              Clinical Focus
-            </div>
-            <ul className="space-y-1.5 list-disc list-inside text-stone-600 marker:text-stone-300">
-              {doctor.focus.map((f, i) => (
-                <li key={i}>{f}</li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <div className="flex items-center gap-2 font-medium text-navy-900 mb-2">
-              <GraduationCap className="size-4" />
-              Education
-            </div>
-            <p className="text-stone-600">{doctor.education}</p>
-          </div>
-        </div>
+      {/* About */}
+      <div className="px-6 py-6 sm:px-8 border-b border-stone-100">
+        <p className="text-base text-stone-700 leading-relaxed">{doctor.about}</p>
+      </div>
+
+      {/* Clinical focus */}
+      <div className="px-6 py-6 sm:px-8">
+        <p className="text-xs font-medium uppercase tracking-widest text-stone-400 mb-4">
+          Clinical focus
+        </p>
+        <ul className="space-y-2" role="list">
+          {doctor.focus.map((f) => (
+            <li key={f} className="flex items-start gap-3 text-sm text-stone-700">
+              <span
+                aria-hidden="true"
+                className="mt-1.5 size-1.5 rounded-full bg-navy-900 shrink-0"
+              />
+              {f}
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
