@@ -1,4 +1,5 @@
 import { Doctor } from "../types";
+import { AvailabilityManager } from "./AvailabilityManager";
 
 interface DoctorProfileProps {
   doctor: Doctor;
@@ -52,6 +53,8 @@ export function DoctorProfile({ doctor }: DoctorProfileProps) {
           ))}
         </ul>
       </div>
+      
+      <AvailabilityManager />
     </div>
   );
 }
