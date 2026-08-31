@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { BlurText } from "@/components/ui/BlurText";
 
 interface LoginFormProps {
   onLogin: (email: string) => void;
@@ -39,8 +40,9 @@ export function LoginForm({ onLogin }: LoginFormProps) {
       <div className="w-full md:w-1/2 p-8 md:p-24 flex flex-col justify-between border-r border-stone-200 min-h-[40vh] md:min-h-screen">
         <p className="text-2xl font-serif italic tracking-tight text-navy-900">Schedula.</p>
         <div>
-          <h2 className="text-4xl md:text-5xl font-serif text-navy-900 leading-tight mb-6 max-w-lg">
-            Clinical intelligence.<br />Designed for care.
+          <h2 className="text-4xl md:text-4xl font-serif text-navy-900 leading-tight mb-6 max-w-lg">
+            <BlurText text="Clinical intelligence." />
+            <BlurText text="Designed for care." />
           </h2>
           <p className="text-base text-stone-500 max-w-md leading-relaxed">
             Connect with verified specialists, understand their credentials, and book with confidence.
