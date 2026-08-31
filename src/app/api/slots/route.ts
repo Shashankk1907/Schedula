@@ -1,5 +1,17 @@
 import { AvailableSlot } from "@/features/appointments/types";
 import { mockSlotsStore } from "@/lib/mock-data/store";
+import { z } from "zod";
+
+const postSlotsSchema = z.object({
+  doctorId: z.string().min(1, "Doctor ID is required"),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format"),
+  slots: z.array(
+    z.object({
+      startsAt: z.string().datetime(),
+      durationMinutes: z.number().positive(),
+    })
+  ),
+});
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -29,12 +41,16 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { doctorId, date, slots } = body;
+    const result = postSlotsSchema.safeParse(body);
 
-    if (!doctorId || !date || !Array.isArray(slots)) {
-      return Response.json({ error: "Invalid payload" }, { status: 400 });
+    if (!result.success) {
+      return Response.json(
+        { error: "Invalid payload format", details: result.error.format() },
+        { status: 400 }
+      );
     }
 
+    const { doctorId, date, slots } = result.data;
     const key = `${doctorId}-${date}`;
     mockSlotsStore[key] = slots;
 

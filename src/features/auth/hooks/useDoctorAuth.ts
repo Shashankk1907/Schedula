@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useCallback, useEffect } from "react";
 import { Doctor } from "../../doctors/types";
 
@@ -30,21 +32,10 @@ export function useDoctorAuth() {
   }, []);
 
   const login = useCallback((email: string) => {
-    // Basic mock login: Check if registered, else dummy
-    let loggedInDoc = memoryDoctors.find((d) => d.about === email); // using 'about' field as email hack for now if needed, or better define email field
+    // Basic mock login: Check if registered
+    const loggedInDoc = memoryDoctors.find((d) => d.about === email);
     if (!loggedInDoc) {
-      // Mock one if doesn't exist
-      loggedInDoc = {
-        id: "dr_" + Date.now().toString(),
-        name: email.split("@")[0].replace(/[._]/g, " "),
-        initials: email.substring(0, 2).toUpperCase(),
-        specialty: "General Practice",
-        yearsExperience: 5,
-        focus: ["General Care"],
-        education: "MD",
-        nextAvailable: "Today",
-        about: email, // hack to store email
-      };
+      throw new Error("Invalid credentials or account does not exist.");
     }
 
     localStorage.setItem("schedula_mock_doctor", JSON.stringify(loggedInDoc));
@@ -52,6 +43,10 @@ export function useDoctorAuth() {
   }, []);
 
   const register = useCallback((data: any) => {
+    if (memoryDoctors.some(d => d.about === data.email)) {
+      throw new Error("An account with this email already exists.");
+    }
+
     const newDoc: Doctor = {
       id: "dr_" + Date.now().toString(),
       name: data.name,

@@ -1,26 +1,48 @@
 import { mockSlotsStore } from "@/lib/mock-data/store";
+import { z } from "zod";
+
+const bookSlotSchema = z.object({
+  doctorId: z.string().min(1, "Doctor ID is required"),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format"),
+  time: z.string().datetime("Invalid time format"),
+  reason: z.string().min(1, "Reason is required"),
+});
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { doctorId, date, time } = body;
+    const result = bookSlotSchema.safeParse(body);
 
-    if (!doctorId || !date || !time) {
-      return Response.json({ error: "Missing required fields" }, { status: 400 });
+    if (!result.success) {
+      return Response.json(
+        { error: "Invalid payload format", details: result.error.format() },
+        { status: 400 }
+      );
     }
 
+    const { doctorId, date, time } = result.data;
     const key = `${doctorId}-${date}`;
     
-    // If the slots exist in our memory store, we remove the booked one
+    // Check if slots exist in memory
     if (mockSlotsStore[key]) {
+      const slotExists = mockSlotsStore[key].some(slot => slot.startsAt === time);
+      if (!slotExists) {
+        return Response.json({ error: "This slot is no longer available or was already booked." }, { status: 409 });
+      }
       mockSlotsStore[key] = mockSlotsStore[key].filter(slot => slot.startsAt !== time);
     } else {
-      // If using fallback slots, we initialize the store with fallback minus booked slot
+      // If using fallback slots, verify and initialize the store
       const fallbackSlots = [
         { startsAt: `${date}T09:00:00Z`, durationMinutes: 30 },
         { startsAt: `${date}T10:30:00Z`, durationMinutes: 30 },
         { startsAt: `${date}T13:00:00Z`, durationMinutes: 30 },
       ];
+      const slotExists = fallbackSlots.some(slot => slot.startsAt === time);
+      
+      if (!slotExists) {
+        return Response.json({ error: "This slot is no longer available or was already booked." }, { status: 409 });
+      }
+      
       mockSlotsStore[key] = fallbackSlots.filter(slot => slot.startsAt !== time);
     }
 

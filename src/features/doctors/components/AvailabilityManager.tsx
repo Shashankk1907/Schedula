@@ -1,10 +1,15 @@
+"use client";
+
 import { useState, useEffect } from "react";
 import { useDoctorAuth } from "../../auth/hooks/useDoctorAuth";
-import { format, parseISO } from "date-fns";
+import { format, parseISO, isBefore, startOfDay } from "date-fns";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { AvailableSlot } from "@/features/appointments/types";
+import { z } from "zod";
+
+const timeSchema = z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Invalid time format");
 
 export function AvailabilityManager() {
   const { doctor } = useDoctorAuth();
@@ -13,45 +18,87 @@ export function AvailabilityManager() {
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [newTime, setNewTime] = useState<string>("09:00");
+  
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   useEffect(() => {
     if (!doctor || !date) return;
     
     setIsLoading(true);
+    setError("");
+    setSuccess("");
+    
     fetch(`/api/slots?doctorId=${doctor.id}&date=${date}`)
-      .then((res) => res.json())
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error("Failed to load slots.");
+        }
+        return res.json();
+      })
       .then((data) => {
         setSlots(data.data || []);
       })
-      .catch((err) => console.error(err))
+      .catch((err) => {
+        console.error(err);
+        setError("Unable to connect to the server. Please check your connection.");
+      })
       .finally(() => setIsLoading(false));
   }, [doctor, date]);
 
   const handleAddSlot = () => {
+    setError("");
+    setSuccess("");
+
+    if (!timeSchema.safeParse(newTime).success) {
+      setError("Please select a valid time.");
+      return;
+    }
+
+    const selectedDate = parseISO(date);
+    if (isBefore(selectedDate, startOfDay(new Date()))) {
+      setError("You cannot add slots for past dates.");
+      return;
+    }
+
     const newStartsAt = `${date}T${newTime}:00Z`;
     // Check if slot already exists
     if (slots.some(s => s.startsAt === newStartsAt)) {
+      setError("This time slot already exists.");
       return;
     }
+    
     setSlots([...slots, { startsAt: newStartsAt, durationMinutes: 30 }].sort((a, b) => a.startsAt.localeCompare(b.startsAt)));
   };
 
   const handleRemoveSlot = (startsAt: string) => {
+    setSuccess("");
     setSlots(slots.filter(s => s.startsAt !== startsAt));
   };
 
   const handleSave = async () => {
     if (!doctor) return;
     setIsSaving(true);
+    setError("");
+    setSuccess("");
+    
     try {
-      await fetch("/api/slots", {
+      const response = await fetch("/api/slots", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ doctorId: doctor.id, date, slots }),
       });
-      // Optional success toast
-    } catch (err) {
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to save availability.");
+      }
+      
+      setSuccess("Availability saved successfully.");
+      setTimeout(() => setSuccess(""), 3000);
+    } catch (err: any) {
       console.error(err);
+      setError(err.message || "A network error occurred while saving.");
     } finally {
       setIsSaving(false);
     }
@@ -67,6 +114,17 @@ export function AvailabilityManager() {
       </div>
       
       <div className="p-6">
+        {error && (
+          <div role="alert" className="mb-6 p-3 bg-red-50 text-red-700 text-sm rounded-md border border-red-200">
+            {error}
+          </div>
+        )}
+        {success && (
+          <div role="alert" className="mb-6 p-3 bg-emerald-50 text-emerald-700 text-sm rounded-md border border-emerald-200">
+            {success}
+          </div>
+        )}
+
         <div className="flex flex-col sm:flex-row sm:items-end gap-5 mb-6">
           <div className="space-y-2 flex-1">
             <label htmlFor="date" className="block text-sm font-medium text-navy-900">
@@ -92,7 +150,7 @@ export function AvailabilityManager() {
                 value={newTime}
                 onChange={(e) => setNewTime(e.target.value)}
               />
-              <Button type="button" onClick={handleAddSlot} className="bg-navy-900 text-white shrink-0">
+              <Button type="button" onClick={handleAddSlot} className="bg-navy-900 text-white shrink-0" aria-label="Add time slot">
                 <Plus className="size-4" />
               </Button>
             </div>
@@ -118,8 +176,8 @@ export function AvailabilityManager() {
                       <span className="text-sm font-medium text-navy-900">{timeLabel}</span>
                       <button 
                         onClick={() => handleRemoveSlot(slot.startsAt)}
-                        className="p-1.5 text-stone-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
-                        aria-label="Remove slot"
+                        className="p-1.5 text-stone-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                        aria-label={`Remove slot for ${timeLabel}`}
                       >
                         <Trash2 className="size-3.5" />
                       </button>
