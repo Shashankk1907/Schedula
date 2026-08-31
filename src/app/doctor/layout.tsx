@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { useDoctorAuth } from "@/features/auth/hooks/useDoctorAuth";
 import { AppShell } from "@/components/layout/AppShell";
 import Link from "next/link";
-import { cn } from "@/lib/utils/styles";
+import { cn } from "@/lib/utils/cn";
 import { Loader2 } from "lucide-react";
 
 export default function DoctorLayout({ children }: { children: React.ReactNode }) {
@@ -59,8 +59,8 @@ export default function DoctorLayout({ children }: { children: React.ReactNode }
                 className={cn(
                   "whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium",
                   isActive
-                    ? "border-[#0891B2] text-[#0891B2]"
-                    : "border-transparent text-stone-500 hover:border-stone-300 hover:text-stone-700"
+                    ? "border-navy-900 text-navy-900"
+                    : "border-transparent text-stone-500 hover:border-stone-300 hover:text-navy-900"
                 )}
                 aria-current={isActive ? "page" : undefined}
               >

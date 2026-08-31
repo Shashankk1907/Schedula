@@ -1,3 +1,5 @@
+"use client";
+
 import { useDoctorAuth } from "../../auth/hooks/useDoctorAuth";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
@@ -31,7 +33,7 @@ export function DoctorDashboard() {
         </div>
         
         <div className="bg-white p-6 rounded-xl border border-stone-200 shadow-sm flex items-center gap-4">
-          <div className="p-3 bg-[#ECFEFF] text-[#0891B2] rounded-full">
+          <div className="p-3 bg-stone-100 text-navy-900 rounded-full">
             <Calendar className="size-6" />
           </div>
           <div>
@@ -55,7 +57,7 @@ export function DoctorDashboard() {
         <div className="lg:col-span-2 space-y-6">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-serif text-navy-900">Upcoming Appointments</h2>
-            <Link href="/doctor/appointments" className="text-sm font-medium text-[#0891B2] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] rounded-sm">
+            <Link href="/doctor/appointments" className="text-sm font-medium text-navy-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-900 rounded-sm">
               View all
             </Link>
           </div>

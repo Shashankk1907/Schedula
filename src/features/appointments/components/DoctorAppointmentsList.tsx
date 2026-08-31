@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { format, parseISO } from "date-fns";
 import { Button } from "@/components/ui/Button";
@@ -82,7 +84,7 @@ export function DoctorAppointmentsList() {
                       </span>
                     </td>
                     <td className="py-3 px-5 text-right">
-                      <Button variant="ghost" size="sm" className="text-[#0891B2] hover:text-[#164E63]">
+                      <Button variant="ghost" size="sm" className="text-navy-900 hover:text-navy-800">
                         View Details
                       </Button>
                     </td>

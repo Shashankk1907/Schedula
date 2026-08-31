@@ -133,8 +133,8 @@ export function BookingFlow({ doctor, onHome }: BookingFlowProps) {
     try {
       await bookAppointment(doctor.id, state.date, state.time, state.reason);
       completeBooking();
-    } catch {
-      setBookingError("Something went wrong. Please try again.");
+    } catch (err: any) {
+      setBookingError(err.message || "Something went wrong. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -219,7 +219,7 @@ export function BookingFlow({ doctor, onHome }: BookingFlowProps) {
           <div className="flex justify-end gap-3">
             <Button
               variant="outline"
-              size="sm"
+              size="md"
               onClick={goBack}
               disabled={isSubmitting}
             >
