@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useDoctorAuth } from "../hooks/useDoctorAuth";
 import { Button } from "@/components/ui/Button";
@@ -13,6 +14,7 @@ const loginSchema = z.object({
 });
 
 export function DoctorLoginForm() {
+  const router = useRouter();
   const { login } = useDoctorAuth();
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -47,9 +49,10 @@ export function DoctorLoginForm() {
 
     try {
       login(formData.email);
-      window.location.href = "/doctor/dashboard";
-    } catch (err: any) {
-      setGlobalError(err.message || "Failed to sign in. Please try again.");
+      router.push("/doctor/dashboard");
+    } catch (err: unknown) {
+      const error = err as Error;
+      setGlobalError(error.message || "Failed to sign in. Please try again.");
     }
   };
 

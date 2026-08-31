@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useDoctorAuth } from "../../auth/hooks/useDoctorAuth";
-import { format, parseISO, isBefore, startOfDay, addDays, startOfWeek, addWeeks, subWeeks, isSameDay } from "date-fns";
+import { format, parseISO, isBefore, addDays, startOfWeek, addWeeks, subWeeks, isSameDay } from "date-fns";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Loader2, Plus, Trash2, ChevronLeft, ChevronRight, X, Calendar as CalendarIcon, Clock } from "lucide-react";
@@ -51,10 +51,10 @@ export function AvailabilityManager() {
   // Fetch slots for the current week
   useEffect(() => {
     if (!doctor) return;
-    setIsLoading(true);
     
     // Simulating API call for now to avoid actual endpoint dependency errors
     const fetchWeek = async () => {
+      setIsLoading(true);
       setTimeout(() => {
         setIsLoading(false);
       }, 500);
@@ -98,8 +98,9 @@ export function AvailabilityManager() {
         setIsAdding(false);
       }, 1500);
 
-    } catch (err: any) {
-      setError(err.message || "Failed to save availability.");
+    } catch (err: unknown) {
+      const error = err as Error;
+      setError(error.message || "Failed to save availability.");
     } finally {
       setIsSaving(false);
     }

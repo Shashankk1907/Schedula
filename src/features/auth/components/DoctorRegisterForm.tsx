@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useDoctorAuth } from "../hooks/useDoctorAuth";
 import { Button } from "@/components/ui/Button";
@@ -37,7 +38,7 @@ const registerSchema = z.object({
 
   yearsExperience: z.coerce
     .number({
-      invalid_type_error: "Years of experience must be a number",
+      message: "Years of experience must be a number",
     })
     .int("Years of experience must be a whole number")
     .min(0, "Years of experience cannot be negative")
@@ -61,6 +62,7 @@ const registerSchema = z.object({
 
 
 export function DoctorRegisterForm() {
+  const router = useRouter();
   const { register } = useDoctorAuth();
   const [formData, setFormData] = useState({
     name: "",
@@ -105,9 +107,10 @@ export function DoctorRegisterForm() {
         ...result.data,
         name: result.data.name.startsWith("Dr.") ? result.data.name : `Dr. ${result.data.name}`,
       });
-      window.location.href = "/doctor/login";
-    } catch (err: any) {
-      setGlobalError(err.message || "Registration failed. Please try again.");
+      router.push("/doctor/login");
+    } catch (err: unknown) {
+      const error = err as Error;
+      setGlobalError(error.message || "Registration failed. Please try again.");
     }
   };
 

@@ -1,5 +1,4 @@
 import { format, addDays, startOfWeek, isSameDay, parseISO, getHours, getMinutes, differenceInMinutes, addHours } from "date-fns";
-import { Clock, MapPin, MoreHorizontal, Users, Video } from "lucide-react";
 
 type AppointmentStatus = "confirmed" | "pending" | "cancelled";
 

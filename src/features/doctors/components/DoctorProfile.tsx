@@ -21,7 +21,7 @@ export function DoctorProfile({ doctor }: DoctorProfileProps) {
           <p className="text-sm text-stone-500 mt-2">Manage your profile, clinical details, and weekly availability.</p>
         </div>
         <Button 
-          variant={isEditing ? "default" : "outline"} 
+          variant={isEditing ? "primary" : "outline"} 
           className={isEditing ? "bg-navy-900 text-white" : "bg-white text-navy-900"}
           onClick={() => setIsEditing(!isEditing)}
         >
@@ -56,8 +56,8 @@ export function DoctorProfile({ doctor }: DoctorProfileProps) {
               <h3 className="text-sm font-bold tracking-widest text-stone-400 uppercase mb-6">Personal Information</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                 <div>
-                  <label className="block text-sm font-medium text-stone-500 mb-1">Email</label>
-                  <Input defaultValue={doctor.email} />
+                  <span className="text-stone-500 w-32 shrink-0">Email</span>
+                  <span className="font-medium text-navy-900">{doctor.about}</span>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-stone-500 mb-1">Phone</label>

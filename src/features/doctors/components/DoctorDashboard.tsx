@@ -28,12 +28,19 @@ export function DoctorDashboard() {
 
   useEffect(() => {
     if (!doctor) return;
-    setIsLoading(true);
-    fetch(`/api/slots?doctorId=${doctor.id}&date=${todayStr}`)
-      .then(res => res.json())
-      .then(data => setAvailableSlots(data.data || []))
-      .catch(console.error)
-      .finally(() => setIsLoading(false));
+    const fetchSlots = async () => {
+      setIsLoading(true);
+      try {
+        const res = await fetch(`/api/slots?doctorId=${doctor.id}&date=${todayStr}`);
+        const data = await res.json();
+        setAvailableSlots(data.data || []);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchSlots();
   }, [doctor, todayStr]);
 
   if (!doctor) return null;
@@ -62,7 +69,7 @@ export function DoctorDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
         {/* Main Schedule */}
         <div className="lg:col-span-8">
-          <h2 className="text-sm font-bold tracking-widest text-stone-400 uppercase mb-6">Today's Schedule</h2>
+          <h2 className="text-sm font-bold tracking-widest text-stone-400 uppercase mb-6">Today&apos;s Schedule</h2>
           
           {isLoading ? (
             <div className="flex py-12 text-stone-400">
@@ -137,7 +144,7 @@ export function DoctorDashboard() {
           {/* Availability Summary */}
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-bold tracking-widest text-stone-400 uppercase">Today's Availability</h2>
+              <h2 className="text-sm font-bold tracking-widest text-stone-400 uppercase">Today&apos;s Availability</h2>
             </div>
             <div className="bg-white border border-stone-200 rounded-xl p-5">
               <div className="space-y-3 mb-6">

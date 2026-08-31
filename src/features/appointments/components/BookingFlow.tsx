@@ -133,8 +133,10 @@ export function BookingFlow({ doctor, onHome }: BookingFlowProps) {
     try {
       await bookAppointment(doctor.id, state.date, state.time, state.reason);
       completeBooking();
-    } catch (err: any) {
-      setBookingError(err.message || "Something went wrong. Please try again.");
+    } catch (err: unknown) {
+      const error = err as Error;
+      console.error("Booking error:", error);
+      setBookingError(error.message || "Failed to book appointment. Please try again.");
     } finally {
       setIsSubmitting(false);
     }

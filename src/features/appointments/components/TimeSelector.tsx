@@ -27,7 +27,7 @@ export function TimeSelector({
   useEffect(() => {
     const key = `${doctorId}-${date}`;
     requestKey.current = key;
-    setSlots([]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setStatus("loading");
 
     getAvailableSlots(doctorId, date)
@@ -40,7 +40,6 @@ export function TimeSelector({
       .catch(() => {
         if (requestKey.current === key) setStatus("error");
       });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doctorId, date]);
 
   const formattedDate = format(parseISO(date), "EEEE, MMMM d");

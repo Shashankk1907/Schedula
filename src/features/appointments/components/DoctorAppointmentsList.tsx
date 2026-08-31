@@ -92,8 +92,8 @@ type TimeGroup = "today" | "upcoming" | "past";
 export function DoctorAppointmentsList() {
   const [currentDate, setCurrentDate] = useState<Date>(now);
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
-  const [statusFilter, setStatusFilter] = useState<AppointmentStatus | "all">("all");
-  const [timeGroupFilter, setTimeGroupFilter] = useState<TimeGroup | "all">("all");
+  const [statusFilter] = useState<AppointmentStatus | "all">("all");
+  const [timeGroupFilter] = useState<TimeGroup | "all">("all");
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredAppointments = mockAppointments.filter(

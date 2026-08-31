@@ -42,11 +42,7 @@ export function BlurText({
       filter: 'blur(0px)',
       opacity: 1,
       y: 0,
-      transition: {
-        type: 'spring',
-        damping: 12,
-        stiffness: 100,
-      },
+      transition: { type: 'spring' as const, damping: 20, stiffness: 200 },
     },
   };
 

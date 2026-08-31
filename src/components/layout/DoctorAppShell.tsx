@@ -11,22 +11,14 @@ interface DoctorAppShellProps {
   onLogout: () => void;
 }
 
-export function DoctorAppShell({ children, user, onLogout }: DoctorAppShellProps) {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const pathname = usePathname();
+const navItems = [
+  { name: "Dashboard", href: "/doctor/dashboard", icon: LayoutDashboard },
+  { name: "Appointments", href: "/doctor/appointments", icon: CalendarIcon },
+  { name: "Profile", href: "/doctor/profile", icon: Settings },
+];
 
-  // Close mobile menu on route change
-  useEffect(() => {
-    setIsMobileMenuOpen(false);
-  }, [pathname]);
-
-  const navItems = [
-    { name: "Dashboard", href: "/doctor/dashboard", icon: LayoutDashboard },
-    { name: "Appointments", href: "/doctor/appointments", icon: CalendarIcon },
-    { name: "Profile", href: "/doctor/profile", icon: Settings },
-  ];
-
-  const SidebarContent = () => (
+function SidebarContent({ pathname, user, onLogout }: { pathname: string; user: { name: string } | null; onLogout: () => void }) {
+  return (
     <div className="flex h-full flex-col bg-navy-950 text-white">
       <div className="flex h-16 shrink-0 items-center px-6 border-b border-navy-900">
         <h1 className="text-xl font-serif italic font-medium tracking-tight">
@@ -88,12 +80,22 @@ export function DoctorAppShell({ children, user, onLogout }: DoctorAppShellProps
       )}
     </div>
   );
+}
+
+export function DoctorAppShell({ children, user, onLogout }: DoctorAppShellProps) {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsMobileMenuOpen(false);
+  }, [pathname]);
 
   return (
     <div className="min-h-screen bg-stone-50 flex">
       {/* Desktop Sidebar */}
       <div className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col">
-        <SidebarContent />
+        <SidebarContent pathname={pathname} user={user} onLogout={onLogout} />
       </div>
 
       {/* Mobile Sidebar overlay */}
@@ -113,7 +115,7 @@ export function DoctorAppShell({ children, user, onLogout }: DoctorAppShellProps
                   <X className="size-6" aria-hidden="true" />
                 </button>
               </div>
-              <SidebarContent />
+              <SidebarContent pathname={pathname} user={user} onLogout={onLogout} />
             </div>
           </div>
         </div>

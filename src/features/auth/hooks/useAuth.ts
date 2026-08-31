@@ -17,7 +17,6 @@ export function useAuth() {
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setUser(parsedUser);
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsInitializing(false);
   }, []);
 
