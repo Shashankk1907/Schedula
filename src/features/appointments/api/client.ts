@@ -7,8 +7,12 @@ export async function getAvailableSlots(doctorId: string, date: string): Promise
   return body.data;
 }
 
-export async function bookAppointment(_doctorId: string, _date: string, _time: string, _reason: string): Promise<{ success: boolean }> {
-  // Mock API call delay
-  await new Promise(resolve => setTimeout(resolve, 800));
+export async function bookAppointment(doctorId: string, date: string, time: string, reason: string): Promise<{ success: boolean }> {
+  const response = await fetch("/api/slots/book", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ doctorId, date, time, reason }),
+  });
+  if (!response.ok) throw new Error("Failed to book appointment");
   return { success: true };
 }
