@@ -159,7 +159,21 @@ export function DoctorDashboard() {
                 </Link>
               </div>
             </div>
+          {/* Quick Actions */}
+          <div>
+            <h2 className="text-sm font-bold tracking-widest text-stone-400 uppercase mb-4">Quick Actions</h2>
+            <div className="bg-white border border-stone-200 rounded-xl overflow-hidden divide-y divide-stone-100 shadow-sm">
+              <Link href="/doctor/profile" className="flex items-center justify-between p-4 hover:bg-stone-50 transition-colors group">
+                <span className="font-medium text-navy-900">My Profile</span>
+                <span className="text-stone-300 group-hover:text-blue-600 transition-colors">→</span>
+              </Link>
+              <Link href="/doctor/appointments" className="flex items-center justify-between p-4 hover:bg-stone-50 transition-colors group">
+                <span className="font-medium text-navy-900">View All Appointments</span>
+                <span className="text-stone-300 group-hover:text-blue-600 transition-colors">→</span>
+              </Link>
+            </div>
           </div>
+        </div>
 
         </div>
       </div>

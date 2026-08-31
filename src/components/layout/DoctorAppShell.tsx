@@ -21,9 +21,9 @@ export function DoctorAppShell({ children, user, onLogout }: DoctorAppShellProps
   }, [pathname]);
 
   const navItems = [
-    { name: "Overview", href: "/doctor/dashboard", icon: LayoutDashboard },
-    { name: "Schedule", href: "/doctor/appointments", icon: CalendarIcon },
-    { name: "Settings", href: "/doctor/profile", icon: Settings },
+    { name: "Dashboard", href: "/doctor/dashboard", icon: LayoutDashboard },
+    { name: "Appointments", href: "/doctor/appointments", icon: CalendarIcon },
+    { name: "Profile", href: "/doctor/profile", icon: Settings },
   ];
 
   const SidebarContent = () => (
