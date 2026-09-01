@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { Doctor } from "../types";
+import type { Doctor } from "@/types/doctor";
 import { getDoctors } from "../api/client";
+
 
 export function useDoctors() {
   const [doctors, setDoctors] = useState<Doctor[]>([]);

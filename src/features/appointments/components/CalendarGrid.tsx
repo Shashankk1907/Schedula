@@ -1,3 +1,5 @@
+"use client";
+
 import { format, addDays, startOfWeek, isSameDay, parseISO, getHours, getMinutes, differenceInMinutes, addHours } from "date-fns";
 
 type AppointmentStatus = "confirmed" | "pending" | "cancelled";

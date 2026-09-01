@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Doctor } from "../types";
+import type { Doctor } from "@/types/doctor";
 import { ChevronRight } from "lucide-react";
 
 interface DoctorListProps {
@@ -89,7 +89,7 @@ export function DoctorList({ doctors, selectedDoctorId, onSelect }: DoctorListPr
         <div className="divide-y divide-stone-100 border border-stone-200 bg-white">
           {filtered.map((doctor) => {
             const isSelected = selectedDoctorId === doctor.id;
-            const isAvailableToday = doctor.nextAvailable.startsWith("Today");
+            const isAvailableToday = doctor.nextAvailable?.startsWith("Today") ?? false;
 
             return (
               <button
@@ -134,7 +134,7 @@ export function DoctorList({ doctors, selectedDoctorId, onSelect }: DoctorListPr
                       isSelected ? "text-navy-200" : "text-stone-500"
                     }`}
                   >
-                    {doctor.yearsExperience} yrs · {doctor.education}
+                    {doctor.experienceYears} yrs · {doctor.qualification}
                   </p>
                   <div
                     className={`flex flex-wrap gap-x-3 gap-y-0.5 text-sm mb-4 ${
@@ -163,7 +163,7 @@ export function DoctorList({ doctors, selectedDoctorId, onSelect }: DoctorListPr
                           : isSelected ? "text-navy-300" : "text-stone-500"
                       }`}
                     >
-                      Next available: {doctor.nextAvailable}
+                      Next available: {doctor.nextAvailable ?? "Check availability"}
                     </span>
                   </div>
                 </div>

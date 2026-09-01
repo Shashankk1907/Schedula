@@ -84,16 +84,18 @@ export function DoctorRegisterForm() {
     setGlobalError("");
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
     setGlobalError("");
 
     const result = registerSchema.safeParse(formData);
-    
+
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
-      result.error.issues.forEach(issue => {
+      result.error.issues.forEach((issue) => {
         if (issue.path[0]) {
           fieldErrors[issue.path[0].toString()] = issue.message;
         }
@@ -102,15 +104,24 @@ export function DoctorRegisterForm() {
       return;
     }
 
+    setIsSubmitting(true);
     try {
-      register({
-        ...result.data,
+      await register({
         name: result.data.name.startsWith("Dr.") ? result.data.name : `Dr. ${result.data.name}`,
+        email: result.data.email,
+        specialty: result.data.specialty,
+        qualification: result.data.education ?? result.data.specialty,
+        experienceYears: result.data.yearsExperience,
+        phone: "+00 00000 00000", // placeholder — profile can be updated later
+        focus: result.data.focus ? result.data.focus.split(",").map((s) => s.trim()) : [],
+        about: "",
       });
       router.push("/doctor/login");
     } catch (err: unknown) {
       const error = err as Error;
       setGlobalError(error.message || "Registration failed. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -260,8 +271,8 @@ export function DoctorRegisterForm() {
         </div>
 
         <div className="pt-4">
-          <Button type="submit" className="w-full">
-            Register Account
+          <Button type="submit" className="w-full" disabled={isSubmitting}>
+            {isSubmitting ? "Creating Account…" : "Complete Registration"}
           </Button>
         </div>
       </form>

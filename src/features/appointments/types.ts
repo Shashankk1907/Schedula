@@ -1,16 +1,8 @@
-export type AppointmentStatus = "confirmed" | "pending" | "cancelled";
+// Appointments feature re-exports from canonical types/
+export type { Appointment, AppointmentStatus, AppointmentType } from "@/types/appointment";
 
-export type Appointment = {
-  id: string;
-  doctorId: string;
-  patientId: string;
+export interface AvailableSlot {
   startsAt: string;
   durationMinutes: number;
-  status: AppointmentStatus;
-  reason: string;
-};
-
-export type AvailableSlot = {
-  startsAt: string;
-  durationMinutes: number;
-};
+  slotId?: string;
+}

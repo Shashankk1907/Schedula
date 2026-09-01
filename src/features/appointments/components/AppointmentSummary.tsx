@@ -1,4 +1,6 @@
-import { Doctor } from "@/features/doctors/types";
+"use client";
+
+import type { Doctor } from "@/types/doctor";
 import { format, parseISO } from "date-fns";
 
 interface AppointmentSummaryProps {

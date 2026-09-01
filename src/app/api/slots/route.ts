@@ -1,17 +1,5 @@
-import { AvailableSlot } from "@/features/appointments/types";
-import { mockSlotsStore } from "@/lib/mock-data/store";
-import { z } from "zod";
-
-const postSlotsSchema = z.object({
-  doctorId: z.string().min(1, "Doctor ID is required"),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format"),
-  slots: z.array(
-    z.object({
-      startsAt: z.string().datetime(),
-      durationMinutes: z.number().positive(),
-    })
-  ),
-});
+import { store } from "@/lib/mock-data/store";
+import type { AvailableSlot } from "@/features/appointments/types";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -22,40 +10,25 @@ export async function GET(request: Request) {
     return Response.json({ error: "Missing doctorId or date" }, { status: 400 });
   }
 
-  const key = `${doctorId}-${date}`;
-  
-  if (mockSlotsStore[key]) {
-    return Response.json({ data: mockSlotsStore[key] });
+  const existingSlots = store.slots.filter(
+    (s) => s.doctorId === doctorId && s.date === date && s.status === "available"
+  );
+
+  if (existingSlots.length > 0) {
+    const data: AvailableSlot[] = existingSlots.map((s) => ({
+      startsAt: `${date}T${s.startTime}:00Z`,
+      durationMinutes: 30,
+      slotId: s.id,
+    }));
+    return Response.json({ data });
   }
 
-  // Default fallback mock slots for the starter template
+  // Default fallback slots
   const fallbackSlots: AvailableSlot[] = [
-    { startsAt: `${date}T09:00:00Z`, durationMinutes: 30 },
-    { startsAt: `${date}T10:30:00Z`, durationMinutes: 30 },
-    { startsAt: `${date}T13:00:00Z`, durationMinutes: 30 },
+    { startsAt: `${date}T09:00:00Z`, durationMinutes: 30, slotId: `slot-${doctorId}-${date}-0900` },
+    { startsAt: `${date}T10:30:00Z`, durationMinutes: 30, slotId: `slot-${doctorId}-${date}-1030` },
+    { startsAt: `${date}T13:00:00Z`, durationMinutes: 30, slotId: `slot-${doctorId}-${date}-1300` },
   ];
 
   return Response.json({ data: fallbackSlots });
-}
-
-export async function POST(request: Request) {
-  try {
-    const body = await request.json();
-    const result = postSlotsSchema.safeParse(body);
-
-    if (!result.success) {
-      return Response.json(
-        { error: "Invalid payload format", details: result.error.format() },
-        { status: 400 }
-      );
-    }
-
-    const { doctorId, date, slots } = result.data;
-    const key = `${doctorId}-${date}`;
-    mockSlotsStore[key] = slots;
-
-    return Response.json({ success: true, data: mockSlotsStore[key] });
-  } catch (error) {
-    return Response.json({ error: "Internal Server Error" }, { status: 500 });
-  }
 }

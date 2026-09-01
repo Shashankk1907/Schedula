@@ -1,9 +1,12 @@
+"use client";
+
 import { ReactNode, useState, useEffect } from "react";
 import { User, LogOut, LayoutDashboard, Calendar as CalendarIcon, Settings, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils/cn";
+import { NotificationDropdown } from "@/features/notifications/components/NotificationDropdown";
 
 interface DoctorAppShellProps {
   children: ReactNode;
@@ -123,6 +126,13 @@ export function DoctorAppShell({ children, user, onLogout }: DoctorAppShellProps
 
       {/* Main Content wrapper */}
       <div className="flex flex-1 flex-col lg:pl-64 h-screen overflow-hidden">
+        {/* Desktop top nav */}
+        <div className="hidden lg:flex sticky top-0 z-40 h-16 shrink-0 items-center gap-x-4 border-b border-stone-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 justify-end">
+          <div className="flex items-center gap-4">
+            <NotificationDropdown />
+          </div>
+        </div>
+
         {/* Mobile top nav */}
         <div className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-stone-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:hidden">
           <button
@@ -134,10 +144,11 @@ export function DoctorAppShell({ children, user, onLogout }: DoctorAppShellProps
             <Menu className="size-6" aria-hidden="true" />
           </button>
           
-          <div className="flex flex-1 justify-end items-center">
+          <div className="flex flex-1 justify-between items-center ml-2">
              <h1 className="text-xl font-serif italic font-medium tracking-tight text-navy-900">
                Schedula.
              </h1>
+             <NotificationDropdown />
           </div>
         </div>
 

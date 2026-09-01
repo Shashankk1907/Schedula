@@ -29,16 +29,18 @@ export function DoctorLoginForm() {
     setGlobalError("");
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
     setGlobalError("");
 
     const result = loginSchema.safeParse(formData);
-    
+
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
-      result.error.issues.forEach(issue => {
+      result.error.issues.forEach((issue) => {
         if (issue.path[0]) {
           fieldErrors[issue.path[0].toString()] = issue.message;
         }
@@ -47,12 +49,15 @@ export function DoctorLoginForm() {
       return;
     }
 
+    setIsSubmitting(true);
     try {
-      login(formData.email);
+      await login(formData.email);
       router.push("/doctor/dashboard");
     } catch (err: unknown) {
       const error = err as Error;
       setGlobalError(error.message || "Failed to sign in. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -124,8 +129,8 @@ export function DoctorLoginForm() {
           {errors.password && <p className="text-sm text-red-600">{errors.password}</p>}
         </div>
 
-        <Button type="submit" className="w-full">
-          Sign in securely
+        <Button type="submit" className="w-full" disabled={isSubmitting}>
+          {isSubmitting ? "Signing in…" : "Sign in securely"}
         </Button>
       </form>
       
