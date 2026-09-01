@@ -1,6 +1,21 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-:root { --canvas: #f7f8f6; --ink: #1b2925; --muted: #66736e; --line: #dce2de; --brand: #0e6b56; --brand-deep: #08483a; }
-* { box-sizing: border-box; } html { background: var(--canvas); } body { background: var(--canvas); color: var(--ink); font-family: Arial, Helvetica, sans-serif; } button, a { -webkit-tap-highlight-color: transparent; } button { cursor: pointer; } button:focus-visible, a:focus-visible { outline: 3px solid #8fd6c2; outline-offset: 3px; }
-@media (prefers-reduced-motion: no-preference) { button, a { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, color 160ms ease, border-color 160ms ease; } button:active { transform: scale(0.97); } }
+
+@layer base {
+  :root {
+    --bg-base: #faf9f8;
+    --text-base: #2b446f;
+    --text-muted: #6c655d;
+    --border-subtle: #e8e5df;
+    
+    --brand-main: #263a5d;
+    --brand-hover: #1a253d;
+  }
+
+  body {
+    background-color: var(--bg-base);
+    color: var(--text-base);
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
